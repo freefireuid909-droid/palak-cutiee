@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palak Cutiee 🧸</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont;}
+
+body{
+height:100vh;
+background:linear-gradient(135deg,#ffd6e8,#ffc2dc,#ffb6d9);
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+color:white;
+}
+
+/* Floating sparkles */
+.sparkle{
+position:absolute;
+width:6px;
+height:6px;
+background:white;
+border-radius:50%;
+opacity:0.8;
+animation:float 6s infinite ease-in-out;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh) scale(0);}
+50%{opacity:1;}
+100%{transform:translateY(-10vh) scale(1);}
+}
+
+.screen{
+position:absolute;
+width:90%;
+max-width:400px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(20px);
+padding:25px;
+border-radius:30px;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,0.2);
+transition:0.6s;
+}
+
+.hidden{opacity:0;pointer-events:none;transform:scale(0.9);}
+button{
+margin-top:15px;
+padding:12px 20px;
+border:none;
+border-radius:20px;
+background:white;
+color:#ff3e86;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+
+h1,h2{margin-bottom:10px;}
+
+.handwritten{
+font-family:'Pacifico',cursive;
+font-size:18px;
+animation:fadeIn 2s ease forwards;
+opacity:0;
+}
+
+@keyframes fadeIn{
+to{opacity:1;}
+}
+
+/* Gallery */
+.gallery-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-top:15px;
+}
+
+.polaroid{
+background:white;
+padding:10px;
+border-radius:15px;
+box-shadow:0 10px 20px rgba(0,0,0,0.15);
+transition:0.3s;
+cursor:pointer;
+}
+
+.polaroid img{
+width:100%;
+border-radius:10px;
+}
+
+.polaroid p{
+color:#ff3e86;
+font-size:12px;
+margin-top:5px;
+font-family:'Pacifico',cursive;
+}
+
+.polaroid:hover{
+transform:scale(1.05) rotate(-2deg);
+}
+
+/* Modal */
+#photoModal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(255,182,217,0.95);
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:999;
+text-align:center;
+}
+
+#modalImg{
+max-width:85%;
+border-radius:20px;
+box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+
+#modalCaption{
+margin-top:15px;
+font-family:'Pacifico',cursive;
+font-size:20px;
+}
+
+/* Confetti */
+.confetti{
+position:absolute;
+width:8px;
+height:8px;
+background:#ff3e86;
+animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+to{transform:translateY(100vh) rotate(360deg);}
+}
+
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop>
+<source src="darkhaast.mp3" type="audio/mpeg">
+</audio>
+
+<div id="sparkles"></div>
+
+<!-- Welcome -->
+<div id="welcome" class="screen">
+<h1>Hey Palak Cutiee 🧸</h1>
+<p class="handwritten">I made something special for you…</p>
+<button onclick="next('letter')">Open 💌</button>
+</div>
+
+<!-- Love Letter -->
+<div id="letter" class="screen hidden">
+<h2>My Love Letter 💕</h2>
+<p class="handwritten">
+From the moment you smiled at me,  
+I knew something in my life had changed.  
+You make everything brighter.  
+You make my heart softer.  
+And honestly… I just really really like you 🧸💖
+</p>
+<button onclick="next('gallery')">Wait… There's More 😏</button>
+</div>
+
+<!-- Gallery -->
+<div id="gallery" class="screen hidden">
+<h2>Evidence You Stole My Heart 📸</h2>
+
+<div class="gallery-grid">
+
+<div class="polaroid" onclick="openPhoto('https://via.placeholder.com/400','This was the moment I knew 💕')">
+<img src="https://via.placeholder.com/400">
+<p>This smile 😭</p>
+</div>
+
+<div class="polaroid" onclick="openPhoto('https://via.placeholder.com/400','I was completely gone here 😌')">
+<img src="https://via.placeholder.com/400">
+<p>Main character energy ✨</p>
+</div>
+
+<div class="polaroid" onclick="openPhoto('https://via.placeholder.com/400','Tell me how I’m supposed to act normal after this 🧸')">
+<img src="https://via.placeholder.com/400">
+<p>How are you real?</p>
+</div>
+
+</div>
+
+<button onclick="next('valentine')">Continue 💘</button>
+</div>
+
+<!-- Valentine Question -->
+<div id="valentine" class="screen hidden">
+<h2>Will You Be My Valentine? 💖</h2>
+<button onclick="yesAnswer()">YES 😍</button>
+<button onclick="noMove(this)">No 🙈</button>
+</div>
+
+<!-- Final -->
+<div id="final" class="screen hidden">
+<h1>YAYYYY 🥹💖</h1>
+<p class="handwritten">
+You just made me the happiest person alive,  
+Palak Cutiee 🧸💕
+</p>
+</div>
+
+<!-- Modal -->
+<div id="photoModal">
+<img id="modalImg">
+<p id="modalCaption"></p>
+<button onclick="closePhoto()">Close 💕</button>
+</div>
+
+<script>
+function next(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function openPhoto(src,caption){
+document.getElementById("photoModal").style.display="flex";
+document.getElementById("modalImg").src=src;
+document.getElementById("modalCaption").innerText=caption;
+confettiBurst();
+}
+
+function closePhoto(){
+document.getElementById("photoModal").style.display="none";
+}
+
+function noMove(btn){
+btn.style.position="absolute";
+btn.style.top=Math.random()*80+"%";
+btn.style.left=Math.random()*80+"%";
+}
+
+function yesAnswer(){
+next('final');
+confettiBurst();
+}
+
+function confettiBurst(){
+for(let i=0;i<30;i++){
+let conf=document.createElement("div");
+conf.className="confetti";
+conf.style.left=Math.random()*100+"%";
+conf.style.background=`hsl(${Math.random()*360},100%,70%)`;
+document.body.appendChild(conf);
+setTimeout(()=>conf.remove(),3000);
+}
+}
+
+/* Generate sparkles */
+for(let i=0;i<20;i++){
+let s=document.createElement("div");
+s.className="sparkle";
+s.style.left=Math.random()*100+"%";
+s.style.animationDuration=(Math.random()*5+5)+"s";
+document.body.appendChild(s);
+}
+</script>
+
+</body>
+</html>
